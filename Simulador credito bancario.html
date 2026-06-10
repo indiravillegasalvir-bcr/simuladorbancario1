@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador de Crédito Bancario — Misión Viejo Sur</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ocean: #0A5C7A;
+    --ocean-light: #E6F4F8;
+    --ocean-mid: #1A8AAD;
+    --sand: #F7F4EF;
+    --sand-dark: #EDE8DF;
+    --ink: #1A1A1A;
+    --ink-soft: #4A4A4A;
+    --ink-muted: #8A8A8A;
+    --accent: #D4713A;
+    --accent-light: #FBF0E8;
+    --white: #FFFFFF;
+    --border: #D8D2C8;
+    --success-bg: #EAF5F0;
+    --success: #1A6B4A;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ocean);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .header-left {}
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: #fff;
+    line-height: 1.2;
+    font-weight: 400;
+  }
+  .header-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .header-agent {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.7;
+  }
+  .header-agent strong {
+    display: block;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* MAIN */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 24px 48px;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  /* TWO COL */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* FIELD */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .field-unit {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  /* INPUTS */
+  input[type="number"] {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--sand);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="number"]:focus { border-color: var(--ocean-mid); background: var(--white); }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.5; }
+
+  /* SLIDER */
+  .slider-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .slider-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-label { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+  .slider-val {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ocean);
+  }
+  .slider-ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--sand-dark);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ocean);
+    border: 3px solid var(--white);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--sand-dark); margin: 20px 0; }
+
+  /* RESULTS GRID */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .metric {
+    background: var(--sand);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .metric-value {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .metric-unit { font-size: 10px; color: var(--ink-muted); }
+  .metric.highlight {
+    background: var(--ocean);
+  }
+  .metric.highlight .metric-label { color: rgba(255,255,255,0.7); }
+  .metric.highlight .metric-value { color: #fff; font-size: 19px; }
+  .metric.highlight .metric-unit { color: rgba(255,255,255,0.6); }
+
+  /* PLAZO NOTE */
+  .plazo-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+  }
+  .plazo-note::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ocean-mid);
+    flex-shrink: 0;
+  }
+
+  /* GASTOS DE CIERRE */
+  .cierre-card {
+    background: var(--accent-light);
+    border: 1px solid #E8C4A8;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .cierre-title {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .cierre-rows { display: flex; flex-direction: column; gap: 0; }
+  .cierre-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(212,113,58,0.15);
+    font-size: 13px;
+  }
+  .cierre-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .cierre-row-name { color: var(--ink-soft); }
+  .cierre-row-val { font-weight: 600; color: var(--ink); }
+  .cierre-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 0 0;
+    margin-top: 4px;
+    border-top: 1.5px solid rgba(212,113,58,0.3);
+  }
+  .cierre-total-label { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .cierre-total-val { font-size: 18px; font-weight: 700; color: var(--accent); }
+
+  /* INVERSION TOTAL */
+  .inversion-card {
+    background: var(--ocean-light);
+    border: 1px solid #B0D8E6;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .inversion-label { font-size: 13px; color: var(--ocean); font-weight: 500; }
+  .inversion-sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+  .inversion-val { font-size: 24px; font-weight: 700; color: var(--ocean); }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: var(--sand-dark);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+  .disclaimer strong { color: var(--ink-soft); }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--white);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .footer a { color: var(--ocean); text-decoration: none; }
+
+  @media (max-width: 560px) {
+    .header { flex-direction: column; align-items: flex-start; padding: 20px; }
+    .header-right { text-align: left; }
+    .two-col { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr 1fr; }
+    .main { padding: 20px 16px 40px; }
+    .footer { flex-direction: column; gap: 6px; padding: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-title">Simulador de Crédito Bancario</div>
+  </div>
+  <div class="header-right">
+    <div class="header-agent">
+      <strong>Indira Villegas</strong>
+      Asesora Comercial · Baja Coast Realty<br>
+      (+52) 664 123 5816 · ivillegas@racaba.mx
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- DATOS DE LA PROPIEDAD -->
+  <div class="section-label">Datos de la propiedad</div>
+  <div class="card">
+    <div class="two-col">
+      <div class="field">
+        <label class="field-label" for="precio">Precio de la vivienda</label>
+        <input type="number" id="precio" value="299000" min="50000" max="2000000" step="1000" />
+        <div class="field-unit">Dólares estadounidenses (USD)</div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="tipocambio">Tipo de cambio</label>
+        <input type="number" id="tipocambio" value="19.50" min="15" max="25" step="0.10" />
+        <div class="field-unit">Pesos mexicanos por USD</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENGANCHE -->
+  <div class="section-label">Condiciones del crédito</div>
+  <div class="card">
+    <div class="slider-wrap">
+      <div class="slider-header">
+        <span class="slider-label">Porcentaje de enganche</span>
+        <span class="slider-val" id="enganche-pct-out">20%</span>
+      </div>
+      <input type="range" id="enganche-pct" min="10" max="50" step="5" value="20" />
+      <div class="slider-ticks"><span>10%</span><span>20%</span><span>30%</span><span>40%</span><span>50%</span></div>
+    </div>
+    <div class="plazo-note">Plazo del crédito fijo a 20 años. Mensualidad estimada al 1.1% mensual sobre el monto financiado.</div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div class="section-label">Desglose del financiamiento</div>
+  <div class="card">
+    <div class="results-grid">
+      <div class="metric">
+        <div class="metric-label">Precio en pesos</div>
+        <div class="metric-value" id="r-precio-mxn">—</div>
+        <div class="metric-unit">MXN</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Enganche requerido</div>
+        <div class="metric-value" id="r-enganche">—</div>
+        <div class="metric-unit">MXN</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Monto a financiar</div>
+        <div class="metric-value" id="r-financiar">—</div>
+        <div class="metric-unit">MXN</div>
+      </div>
+      <div class="metric highlight">
+        <div class="metric-label">Mensualidad aprox.</div>
+        <div class="metric-value" id="r-mensualidad">—</div>
+        <div class="metric-unit">MXN / mes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GASTOS DE CIERRE -->
+  <div class="cierre-card">
+    <div class="cierre-title">Gastos de cierre estimados (5% del valor)</div>
+    <div class="cierre-rows">
+      <div class="cierre-row">
+        <span class="cierre-row-name">Escrituración y honorarios notariales</span>
+        <span class="cierre-row-val" id="c-escritura">—</span>
+      </div>
+      <div class="cierre-row">
+        <span class="cierre-row-name">Derechos de registro público</span>
+        <span class="cierre-row-val" id="c-registro">—</span>
+      </div>
+      <div class="cierre-row">
+        <span class="cierre-row-name">Impuestos y gestión</span>
+        <span class="cierre-row-val" id="c-impuestos">—</span>
+      </div>
+    </div>
+    <div class="cierre-total-row">
+      <span class="cierre-total-label">Total gastos de cierre</span>
+      <span class="cierre-total-val" id="c-total">—</span>
+    </div>
+  </div>
+
+  <!-- INVERSIÓN INICIAL TOTAL -->
+  <div class="inversion-card">
+    <div>
+      <div class="inversion-label">Inversión inicial total</div>
+      <div class="inversion-sub">Enganche + gastos de cierre</div>
+    </div>
+    <div class="inversion-val" id="r-total-inicial">—</div>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <strong>Estimación referencial.</strong> Los montos mostrados son aproximados y tienen fines informativos. La mensualidad se calcula con base en el 1.1% mensual sobre el monto financiado. Los gastos de cierre representan una estimación del 5% del valor de la propiedad e incluyen escrituración, honorarios notariales, impuestos y derechos de registro. <strong>El monto exacto de mensualidades, tasa de interés, comisiones y condiciones del crédito serán proporcionados por la institución bancaria según el perfil financiero del solicitante.</strong>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>Baja Coast Realty · ATISA Group · Rosarito, Baja California</span>
+  <span><a href="mailto:ivillegas@racaba.mx">ivillegas@racaba.mx</a> · (+52) 664 123 5816</span>
+</div>
+
+<script>
+  const fmtMXN = (n) => new Intl.NumberFormat('es-MX', {
+    style: 'currency', currency: 'MXN', maximumFractionDigits: 0
+  }).format(Math.round(n));
+
+  function calc() {
+    const precio = parseFloat(document.getElementById('precio').value) || 0;
+    const tc = parseFloat(document.getElementById('tipocambio').value) || 0;
+    const engPct = parseInt(document.getElementById('enganche-pct').value);
+
+    document.getElementById('enganche-pct-out').textContent = engPct + '%';
+
+    const precioMXN = precio * tc;
+    const engancheMXN = precioMXN * (engPct / 100);
+    const financiarMXN = precioMXN - engancheMXN;
+    const mensualidad = financiarMXN * 0.011;
+
+    const cierreTotal = precioMXN * 0.05;
+    const escritura  = cierreTotal * 0.50;
+    const registro   = cierreTotal * 0.25;
+    const impuestos  = cierreTotal * 0.25;
+    const totalInicial = engancheMXN + cierreTotal;
+
+    document.getElementById('r-precio-mxn').textContent   = fmtMXN(precioMXN);
+    document.getElementById('r-enganche').textContent     = fmtMXN(engancheMXN);
+    document.getElementById('r-financiar').textContent    = fmtMXN(financiarMXN);
+    document.getElementById('r-mensualidad').textContent  = fmtMXN(mensualidad);
+
+    document.getElementById('c-escritura').textContent = fmtMXN(escritura);
+    document.getElementById('c-registro').textContent  = fmtMXN(registro);
+    document.getElementById('c-impuestos').textContent = fmtMXN(impuestos);
+    document.getElementById('c-total').textContent     = fmtMXN(cierreTotal);
+    document.getElementById('r-total-inicial').textContent = fmtMXN(totalInicial);
+  }
+
+  ['precio', 'tipocambio', 'enganche-pct'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calc);
+  });
+
+  calc();
+</script>
+</body>
+</html>
